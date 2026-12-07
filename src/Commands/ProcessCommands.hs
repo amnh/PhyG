@@ -32,7 +32,7 @@ import PHANE.Evaluation
 import PHANE.Evaluation.ErrorPhase (ErrorPhase (..))
 import PHANE.Evaluation.Logging (LogLevel (..), Logger (..))
 import Types.Types
---import Debug.Trace
+import Debug.Trace
 
 
 {- | preprocessOptimalityCriteriaScripts takes a processed command list and
@@ -41,6 +41,45 @@ Parsimony, PMDL, SI, MAPA, and NCM
 -}
 preprocessOptimalityCriteriaScripts ∷ [Command] → [Command]
 preprocessOptimalityCriteriaScripts inCommandList = inCommandList
+
+{- | filterSpacesLeaveInQuotes takes a string--usually for a filename in a command--
+and removes spaces that are not in the filename ("bleh") so can have stupid
+but common file/directory names with spaces
+includes balance check ofquote marks for string initially
+-}
+filterSpacesLeaveInQuotes :: String -> String
+filterSpacesLeaveInQuotes inString =
+    if null inString then []
+    else
+        let numDoubleQuotes = length $ filter (== '"') inString
+        in
+        if (not . even) numDoubleQuotes then errorWithoutStackTrace ("Command has unbalanced double quotes")
+        else filterSpacesLeaveInQuotes' inString False
+            
+
+{- | filterSpacesLeaveInQuotes' takes a string--usually for a filename in a command--
+and removes spaces that are not in the filename ("bleh") so can have stupid
+but common file/directory names with spaces
+no balanced quote checks since eats into string
+-}
+filterSpacesLeaveInQuotes' :: String -> Bool -> String
+filterSpacesLeaveInQuotes' inString inQuote =
+    if null inString then []
+    else
+        let firstChar = head inString
+        in
+        if firstChar == '"' then 
+            if (not inQuote) then
+                firstChar : (filterSpacesLeaveInQuotes' (tail inString) True)
+            else 
+                firstChar : (filterSpacesLeaveInQuotes' (tail inString) False)
+        else
+            if firstChar /= ' ' then
+                firstChar : (filterSpacesLeaveInQuotes' (tail inString) inQuote)
+            else if inQuote then 
+                firstChar : (filterSpacesLeaveInQuotes' (tail inString) inQuote)
+            else 
+                (filterSpacesLeaveInQuotes' (tail inString) inQuote)
 
 
 {- | expandRunCommands takes raw coomands and if a "run" command is found it reads that file
@@ -53,7 +92,8 @@ expandRunCommands curLines inLines =
     if null inLines
         then return $ reverse curLines
         else do
-            let firstLineRead = removeComments [filter (/= ' ') $ head inLines]
+            --let firstLineRead = removeComments [filter (/= ' ') $ head inLines]
+            let firstLineRead = removeComments [filterSpacesLeaveInQuotes $ head inLines]
             (firstLine, restLine) ←
                 if null firstLineRead
                     then return ([], [])
@@ -99,7 +139,9 @@ splitCommandLine inLine =
                 parenPart = getBalancedParenPart "" (dropWhile (/= '(') inLine) 0 0
                 firstCommand = firstPart <> parenPart
                 restPart = drop (length firstCommand) inLine
-            in  if leftParens /= rightParens
+            in  
+            trace (show (firstCommand, restPart)) $
+            if leftParens /= rightParens
                     then do failWithPhase Parsing ("Command line with unbalances parens '()': " <> inLine <> "\n")
                     else return (firstCommand, restPart)
 
@@ -124,7 +166,7 @@ getCommandList rawContents =
             -- errorWithoutStackTrace "Error: Empty command file"
             failWithPhase Parsing "Empty command file"
         else do
-            let rawList = removeComments $ fmap (filter (/= ' ')) rawContents
+            let rawList = removeComments $ fmap (filterSpacesLeaveInQuotes) rawContents
             -- expand for read wildcards here--cretge a new, potentially longer list
             parsedRaw ← mapM parseCommand rawList
             let processedCommands = concat parsedRaw
@@ -204,7 +246,7 @@ parseCommand = \case
                 -- this does not allow recursive multi-option arguments
                 -- NEED TO FIX
                 -- make in to a more sophisticated split outside of parens
-                let modString = dropWhile (/= '(') $ filter (/= ' ') firstString
+                let modString = dropWhile (/= '(') $ filterSpacesLeaveInQuotes firstString
                 argList ← if (not $ null modString) then argumentSplitter inLine $ init $ tail modString
                           else do 
                             failWithPhase Parsing $

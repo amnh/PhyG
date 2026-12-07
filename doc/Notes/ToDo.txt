@@ -1,8 +1,5 @@
 7) Newick parsing very slow
 
-8) select command for taxa/chars/blocks
-	to only use a list of taxa
-
 9) Consolidate General sequence characters in the same block with the same
 	TCM.  Would have to merge alphabets and TCMs so that only need a single 
 	hashMap for them 
@@ -18,17 +15,6 @@
 42) Add function to map bitvector back to alphabet states (including ambiguities)
 
 48) Hartigan 1973 preorder optimization
-
-52) Node clusters--Goloboff 1996,1999
-
-71) latex structure and all that stuff on how it works + haddock functions
-
-72) stylish and hlint source code
-	hlint, stylish-haskell, remove warnings
-
-83) Parallelize data processing
-
-91) Text reorganiztion with matrix characters wiht different matrices
 
 107) Graphical profiling
 
@@ -66,13 +52,14 @@
 
 180) Check size of (number of) resolutions, that its not blowing up
 	-- put limit
+	-- randomize acceptance?
 
 186) Graph distance matrix output RF, SPR, TBR, net+SPR/TBR
 
 187) create incremental postorder pass for use in wagern and swapping
 	add damping if possible
 
-219) remove all the parent child stuff from vertex--never used, rely on grpah functions
+219) remove all the parent child stuff from vertex--never used, rely on graph functions
 
 261) change fmap blah $ fmap beh to fmap (blah . bleh)
 
@@ -86,16 +73,10 @@
 323) Rationalize V.fromList and V.toList in bitpacking
 	prob unncesesary back and forth
      	
-325) efficiently parallleize bitpacking 
-	paralleize bitpacking-- with option to turn off for memory saving
-
 344) Should probably make packedData unboxed
 
 347) maybe have a size limit for parallel bitpacking--as in over 100k (tax * chars) or something
 	e.g. genomes
-
-356) make processing data sequential for big data sets as option?
-	combining and packing
 
 372) Boostrap/Jackknife output--collapse < 50%
 
@@ -134,8 +115,6 @@
 
 439) Check if duplicate edges check is still needed PostOrderSoftWiredFunctions.hs l 272
 
-444) Make sure support fully parallelized
-
 445) check for malfomed networks in support and LG.nodesAndEdgesAfter  check on split graph
 
 452) Affine and IP for slim
@@ -150,4 +129,15 @@
 
 485) Interaction of include taxa and missing values--now missing level has no affect
 
-486) Option to do multitraverse onm all chars at onece--faster, but much larger memory footprint.
+486) Option to do multitraverse on all chars at onece--faster, but much larger memory footprint.
+
+-- Features
+1) Options to finish or cutoff in search
+2) Incorporate PMDL-EST into Phyg?
+
+--
+Bugs--serious problems
+1) Distance build not parallel after distance martix created
+2) IA fix for hyge alphabets
+3) add filenames with spaces etc
+
