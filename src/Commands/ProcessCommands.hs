@@ -140,7 +140,7 @@ splitCommandLine inLine =
                 firstCommand = firstPart <> parenPart
                 restPart = drop (length firstCommand) inLine
             in  
-            trace (show (firstCommand, restPart)) $
+            --trace (show (firstCommand, restPart)) $
             if leftParens /= rightParens
                     then do failWithPhase Parsing ("Command line with unbalances parens '()': " <> inLine <> "\n")
                     else return (firstCommand, restPart)
@@ -240,12 +240,18 @@ parseCommand ∷ String → PhyG [Command]
 parseCommand = \case
     [] → pure []
     inLine →
-        let (firstString, restString) = getSubCommand inLine False
+        let numLeftParens = length $ filter (== '(') inLine
+            numRightParens = length $ filter (== ')') inLine
+            (firstString, restString) = getSubCommand inLine False
             instructionString = takeWhile (/= '(') firstString -- inLine
         in  do
                 -- this does not allow recursive multi-option arguments
                 -- NEED TO FIX
                 -- make in to a more sophisticated split outside of parens
+                if ((numLeftParens > 1) || (numRightParens > 1)) then
+                    logWith LogWarn "Parentheses in file names can cause parsing errors"
+                else logWith LogWarn ""
+
                 let modString = dropWhile (/= '(') $ filterSpacesLeaveInQuotes firstString
                 argList ← if (not $ null modString) then argumentSplitter inLine $ init $ tail modString
                           else do 
