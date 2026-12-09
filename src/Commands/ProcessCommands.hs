@@ -21,6 +21,7 @@ module Commands.ProcessCommands (
 
 import Commands.Verify qualified as V
 import Control.Monad.IO.Class (MonadIO (..))
+import Control.Monad (when)
 import Data.Char
 import Data.Foldable
 import Data.List qualified as L
@@ -248,9 +249,9 @@ parseCommand = \case
                 -- this does not allow recursive multi-option arguments
                 -- NEED TO FIX
                 -- make in to a more sophisticated split outside of parens
-                if ((numLeftParens > 1) || (numRightParens > 1)) then
-                    logWith LogWarn "Parentheses in file names can cause parsing errors"
-                else logWith LogWarn ""
+                when ((numLeftParens > 1) || (numRightParens > 1)) $ logWith LogWarn "Parentheses in file names can cause parsing errors"
+                
+
 
                 let modString = dropWhile (/= '(') $ filterSpacesLeaveInQuotes firstString
                 argList ← if (not $ null modString) then argumentSplitter inLine $ init $ tail modString
